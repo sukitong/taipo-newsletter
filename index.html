@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中華基督教會禮賢會大埔堂 - 堂訊</title>
+    <style>
+        :root {
+            --primary: #1a365d;       /* 禮賢藍 */
+            --accent: #c53030;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.85;
+            padding-bottom: 90px; /* 預留底部導航欄空間 */
+        }
+
+        /* 頂部固定狀態列 */
+        .header-bar {
+            background: var(--primary);
+            color: white;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        /* 期數下拉選單 */
+        .issue-select {
+            background: #2a4365;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .header-progress {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        /* 文章閱讀主視窗（單篇無限向下滾動） */
+        .main-container {
+            max-width: 780px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+        .article-card {
+            background: var(--card-bg);
+            padding: 32px 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+            min-height: 400px;
+        }
+
+        /* 分類與日期標籤 */
+        .meta-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .category-badge {
+            background: #ebf8ff;
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .date-badge {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* 標題與作者 */
+        .article-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1a202c;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        .article-author {
+            font-size: 15px;
+            color: #4a5568;
+            padding-left: 10px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 24px;
+        }
+
+        /* 🌟 純 CSS 自滾動相片 Banner（自動無縫流動，懸停暫停） */
+        .banner-container {
+            width: 100%;
+            height: 260px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin: 20px 0 28px 0;
+            background: #edf2f7;
+            position: relative;
+        }
+        .banner-track {
+            display: flex;
+            height: 100%;
+            width: max-content;
+            animation: marqueeScroll 25s linear infinite;
+        }
+        .banner-track:hover { animation-play-state: paused; }
+        .banner-track img {
+            height: 100%;
+            width: auto;
+            object-fit: cover;
+            margin-right: 10px;
+            border-radius: 6px;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 單張插圖樣式 */
+        .single-image {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 18px 0;
+        }
+
+        /* 內文排版樣式 */
+        .article-body p {
+            font-size: 17px;
+            margin-bottom: 1.3em;
+            text-align: justify;
+        }
+        .article-body h3 {
+            font-size: 20px;
+            color: var(--primary);
+            margin-top: 28px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .article-body ol, .article-body ul {
+            padding-left: 24px;
+            margin-bottom: 1.3em;
+            font-size: 16px;
+        }
+
+        /* 底部固定切換欄 */
+        .nav-dock {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        .btn-nav {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-nav:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部資訊列 -->
+    <header class="header-bar">
+        <select id="issueSelector" class="issue-select" onchange="onIssueChanged(this.value)">
+            <!-- 由 issues.js 或預設數據動態生成 -->
+        </select>
+        <div class="header-progress" id="pageIndicator">載入中...</div>
+    </header>
+
+    <!-- 文章渲染主視窗 -->
+    <main class="main-container">
+        <article class="article-card" id="articleViewport">
+            <p style="color: #718096; text-align: center; padding-top: 80px;">正在載入通訊內容...</p>
+        </article>
+    </main>
+
+    <!-- 底部篇章切換欄 -->
+    <nav class="nav-dock">
+        <button class="btn-nav" id="prevBtn" onclick="changeArticle(-1)">← 上一篇</button>
+        <div id="dockCategory" style="font-size: 13px; color: var(--text-muted); font-weight: 600;"></div>
+        <button class="btn-nav" id="nextBtn" onclick="changeArticle(1)">下一篇 →</button>
+    </nav>
+
+    <!-- 載入歷期索引檔（若本機測試沒有此檔案，下方腳本會自動 fallback 載入 202612） -->
+    <script src="issues.js"></script>
+
+    <script>
+        let articles = [];
+        let currentIndex = 0;
+
+        // 🌟 核心防呆：自動將檔名加上 " Small" 並轉換副檔名為 .jpeg
+        function getSmartImageUrl(src) {
+            if (!src) return '';
+            // 若檔名原本已帶有 Small 則不重複添加；否則自動插入 " Small.jpeg"
+            if (src.includes(' Small')) {
+                return src.replace(/\.(jpg|jpeg|png|heic)$/i, '.jpeg');
+            }
+            return src.replace(/\.(jpg|jpeg|png|heic)$/i, ' Small.jpeg');
+        }
+
+        // 初始化
+        function initApp() {
+            // 容錯：若 issues.js 尚未上傳，提供預設目錄
+            const archiveList = (typeof issueArchiveList !== 'undefined') ? issueArchiveList : [
+                { id: "202612", title: "2026年 12月號" }
+            ];
+
+            const selector = document.getElementById('issueSelector');
+            selector.innerHTML = archiveList.map(item => 
+                `<option value="${item.id}">${item.title}</option>`
+            ).join('');
+
+            // 支援網址參數 ?issue=YYYYMM
+            const urlParams = new URLSearchParams(window.location.search);
+            const requestedIssue = urlParams.get('issue') || archiveList[0].id;
+
+            selector.value = requestedIssue;
+            loadIssueData(requestedIssue);
+        }
+
+        // 動態載入當期數據檔 data/YYYYMM.js
+        function loadIssueData(issueId) {
+            document.getElementById('articleViewport').innerHTML = "<p style='color:#718096; text-align:center; padding-top:80px;'>正在讀取本期文章...</p>";
+
+            const oldScript = document.getElementById('issueDataScript');
+            if (oldScript) oldScript.remove();
+
+            const script = document.createElement('script');
+            script.id = 'issueDataScript';
+            // 添加時間戳防止瀏覽器快取
+            script.src = `data/${issueId}.js?v=` + new Date().getTime();
+            
+            script.onload = () => {
+                // 兼容 currentIssueArticles 或 articles 變數名稱
+                articles = (typeof currentIssueArticles !== 'undefined') ? currentIssueArticles : (typeof articles !== 'undefined' ? articles : []);
+                currentIndex = 0;
+                renderArticle();
+            };
+
+            script.onerror = () => {
+                document.getElementById('articleViewport').innerHTML = `
+                    <div style="text-align: center; padding: 40px 10px;">
+                        <h3 style="color: #c53030; margin-bottom: 10px;">⚠️ 找不到該期通訊數據</h3>
+                        <p style="color: #718096;">請確認 <code>data/${issueId}.js</code> 是否已上傳到 GitHub。</p>
+                    </div>
+                `;
+            };
+
+            document.body.appendChild(script);
+        }
+
+        function onIssueChanged(selectedIssueId) {
+            const newUrl = window.location.pathname + '?issue=' + selectedIssueId;
+            window.history.pushState({ path: newUrl }, '', newUrl);
+            loadIssueData(selectedIssueId);
+        }
+
+        function renderArticle() {
+            if (!articles || articles.length === 0) {
+                document.getElementById('articleViewport').innerHTML = "<p style='text-align:center;'>本期暫無文章。</p>";
+                return;
+            }
+
+            const item = articles[currentIndex];
+            const viewport = document.getElementById('articleViewport');
+
+            // 圖片渲染邏輯（附帶 onerror 雙重自動備援）
+            let mediaHtml = '';
+            if (item.images && item.images.length > 1) {
+                const looped = item.images.concat(item.images);
+                const imgTags = looped.map(src => {
+                    const smartSrc = getSmartImageUrl(src);
+                    // 若 Small.jpeg 找不到，onerror 會自動 fallback 試抓原始路徑
+                    return `<img src="${smartSrc}" onerror="if(!this.dataset.fallback){this.dataset.fallback=true; this.src='${src}';}" alt="活動相片">`;
+                }).join('');
+                mediaHtml = `<div class="banner-container"><div class="banner-track">${imgTags}</div></div>`;
+            } else if (item.images && item.images.length === 1) {
+                const singleSmartSrc = getSmartImageUrl(item.images[0]);
+                mediaHtml = `<img src="${singleSmartSrc}" class="single-image" onerror="if(!this.dataset.fallback){this.dataset.fallback=true; this.src='${item.images[0]}';}" alt="插圖">`;
+            }
+
+            // 組合文章 HTML
+            viewport.innerHTML = `
+                <div class="meta-header">
+                    ${item.category ? `<span class="category-badge">${item.category}</span>` : ''}
+                    ${item.date ? `<span class="date-badge">📅 ${item.date}</span>` : ''}
+                </div>
+                <h1 class="article-title">${item.title}</h1>
+                ${item.author ? `<div class="article-author">✍️ ${item.author}</div>` : ''}
+                ${mediaHtml}
+                <div class="article-body">${item.bodyHtml}</div>
+            `;
+
+            // 更新按鈕與指示器狀態
+            document.getElementById('pageIndicator').innerText = `第 ${currentIndex + 1} 篇 / 共 ${articles.length} 篇`;
+            document.getElementById('dockCategory').innerText = item.category || '';
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = (currentIndex === articles.length - 1);
+
+            // 換篇時自動滑順置頂
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changeArticle(step) {
+            const nextIdx = currentIndex + step;
+            if (nextIdx >= 0 && nextIdx < articles.length) {
+                currentIndex = nextIdx;
+                renderArticle();
+            }
+        }
+
+        // 支援鍵盤左右箭頭切換
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeArticle(1);
+            if (e.key === 'ArrowLeft') changeArticle(-1);
+        });
+
+        // 啟動應用
+        initApp();
+    </script>
+</body>
+</html>

@@ -229,15 +229,28 @@
         let articles = [];
         let currentIndex = 0;
 
-        // 🌟 核心防呆：自動將檔名加上 " Small" 並轉換副檔名為 .jpeg
+        // 🌟 智慧動態路徑：自動轉換為 data/img_[當前期數]/... Small.jpeg
         function getSmartImageUrl(src) {
             if (!src) return '';
-            // 若檔名原本已帶有 Small 則不重複添加；否則自動插入 " Small.jpeg"
-            if (src.includes(' Small')) {
-                return src.replace(/\.(jpg|jpeg|png|heic)$/i, '.jpeg');
+        
+            // 1. 取得當前閱讀的期數（如 202612）
+            const selector = document.getElementById('issueSelector');
+            const currentIssueId = selector ? selector.value : '202612';
+        
+            // 2. 提取純檔名（過濾掉原路徑中的 img/ 或 data/ 前綴）
+            let fileName = src.split('/').pop();
+        
+            // 3. 自動處理 Mac 的 " Small" 與 ".jpeg" 格式
+            if (!fileName.includes(' Small')) {
+                fileName = fileName.replace(/\.(jpg|jpeg|png|heic)$/i, ' Small.jpeg');
+            } else {
+                fileName = fileName.replace(/\.(jpg|jpeg|png|heic)$/i, '.jpeg');
             }
-            return src.replace(/\.(jpg|jpeg|png|heic)$/i, ' Small.jpeg');
+        
+            // 4. 動態拼接出當期在 GitHub 上的真實路徑
+            return `data/img_${currentIssueId}/${fileName}`;
         }
+
 
         // 初始化
         function initApp() {
